@@ -10,6 +10,9 @@
    statičnim tekstom za pretraživače + loader). Podešavanja na <div> (neobavezna): data-info (adresa dugmeta),
    data-stranica (slug stranice Ski info, „ski-info“).
    GA: „Sve staze i žičare“ → stanje_klik (cilj: ski_info).
+   v3 (7. 12. 2026, korisnik: „da prikazuje noćno skijanje u terminu od 18-21h“): od 18 do 21 h po sarajevskom
+   vremenu traka čita stranicu Noćno skijanje info (data-nocno, „nocno-skijanje-info“), natpis „noćno skijanje“ i
+   dugme vode tamo. Rezerva: ako za noćno ništa ne radi, a noćni podaci nisu ažurirani tog dana, ostaje dnevni prikaz.
    ===================================================================== */
 (function (w, d) {
   'use strict';
@@ -23,17 +26,31 @@
   function opt(k, def) { var v = root.getAttribute('data-' + k); return v == null || !v.trim() ? def : v.trim(); }
   var SLUG = opt('stranica', 'ski-info');
   var LINK = { info: opt('info', O + L + '/' + SLUG + '/') };
+  var NSLUG = opt('nocno', 'nocno-skijanje-info');
+  var NLINK = O + L + '/' + NSLUG + '/';
+  // sat i datum po sarajevskom vremenu (ne po satu posjetioca); noćni termin 18:00–20:59
+  function sa() {
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sarajevo', hour: '2-digit', day: '2-digit', month: '2-digit', hour12: false }).formatToParts(new Date());
+      var g = function (t) { for (var i = 0; i < f.length; i++) if (f[i].type === t) return +f[i].value; return NaN; };
+      return { h: g('hour') % 24, d: g('day'), m: g('month') };
+    } catch (e) { var n = new Date(); return { h: n.getHours(), d: n.getDate(), m: n.getMonth() + 1 }; }
+  }
+  var NOW = sa();
+  var NIGHT = NOW.h >= 18 && NOW.h < 21;
 
   var T = EN ? {
     h: 'Jahorina ski resort today', open: 'Open now', closed: 'Currently closed', wait: 'Loading the status…',
     upd: function (dd, mm, hm) { return 'Updated ' + dd + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mm - 1] + ', ' + hm; },
-    lifts: 'lifts open', slopes: 'slopes open', snow: 'snow depth', hours: 'day skiing',
+    lifts: 'lifts open', slopes: 'slopes open', snow: 'snow depth', hours: 'day skiing', hoursN: 'night skiing',
+    allN: 'Night skiing info', allAriaN: 'Live status of night skiing on Jahorina',
     all: 'All slopes and lifts', allAria: 'Live status of all slopes and lifts on Jahorina',
     noData: 'Live status of slopes and lifts', why: 'Ski info', whyTail: 'showing the link only'
   } : {
     h: 'Stanje skijališta Jahorina', open: 'Radi sada', closed: 'Trenutno ne radi', wait: 'Učitava se stanje…',
     upd: function (dd, mm, hm) { return 'Ažurirano ' + dd + '. ' + mm + '. u ' + hm; },
-    lifts: 'žičare rade', slopes: 'staze otvorene', snow: 'snijega', hours: 'dnevno skijanje',
+    lifts: 'žičare rade', slopes: 'staze otvorene', snow: 'snijega', hours: 'dnevno skijanje', hoursN: 'noćno skijanje',
+    allN: 'Noćno skijanje info', allAriaN: 'Stanje noćnog skijanja na Jahorini uživo',
     all: 'Sve staze i žičare', allAria: 'Stanje svih staza i žičara na Jahorini uživo',
     noData: 'Stanje staza i žičara uživo', why: 'Ski info', whyTail: 'prikazan je samo link'
   };
@@ -255,6 +272,15 @@
     if (um) r.upd = [+um[1], +um[2], um[4].replace('.', ':')];
     return r;
   }
+  // noćni prikaz: natpis radnog vremena i dugme vode na stranicu Noćno skijanje info
+  function nightMode() {
+    var h = q('.jst-stats [data-k="hours"] small'); if (h) h.textContent = T.hoursN;
+    var a = q('.jst-all');
+    if (a) {
+      a.setAttribute('href', NLINK); a.setAttribute('aria-label', T.allAriaN); a.setAttribute('data-jst', 'nocno_info');
+      for (var i = 0; i < a.childNodes.length; i++) if (a.childNodes[i].nodeType === 3) { a.childNodes[i].nodeValue = T.allN; break; }
+    }
+  }
   function render(r) {
     var p = q('.jst-panel');
     p.classList.remove('is-wait');
@@ -275,13 +301,25 @@
     var el = q('.jst-why') || q('.jst-wrap').appendChild(d.createElement('small'));
     el.className = 'jst-why'; el.textContent = T.why + ': ' + msg + ' (' + T.whyTail + ')';
   }
-  if (w.fetch && w.DOMParser && w.Promise) {
-    api('pages', 'slug=' + encodeURIComponent(SLUG) + '&_fields=content,modified').then(function (j) {
+  function load(slug) {
+    return api('pages', 'slug=' + encodeURIComponent(slug) + '&_fields=content,modified').then(function (j) {
       var pg = j && j[0];
-      if (!pg || !pg.content) throw new Error('stranica "' + SLUG + '" nije pronađena');
-      if (!render(parse(pg.content.rendered || ''))) why('na stranici nema brojača „OC dnevni info“');
-      refit();
-    }).catch(function (e) {
+      if (!pg || !pg.content) throw new Error('stranica "' + slug + '" nije pronađena');
+      return parse(pg.content.rendered || '');
+    });
+  }
+  function show(r) {
+    if (!render(r)) why('na stranici nema brojača „OC dnevni info“');
+    refit();
+  }
+  if (w.fetch && w.DOMParser && w.Promise) {
+    var day = function () { return load(SLUG); };
+    (NIGHT ? load(NSLUG).then(function (r) {
+      // rezerva: noćno ništa ne radi, a podaci nisu od danas → dnevni prikaz
+      var today = r && r.upd && r.upd[0] === NOW.d && r.upd[1] === NOW.m;
+      if (!r || !r.lifts || (r.lifts[0] === 0 && !today)) return day();
+      nightMode(); return r;
+    }, day) : day()).then(show).catch(function (e) {
       render(null); refit();
       if (w.console) console.warn('[Jahorina stanje]', e);
       why(e && e.message || 'REST');
