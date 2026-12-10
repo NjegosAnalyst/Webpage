@@ -44,7 +44,7 @@
   // ugrađeni tekst = tekst sa stranice Suvenirnica (8. 10. 2026); EN je prevod. WordPress ga zamijeni kad odgovori.
   var T = EN ? {
     kicker: 'Souvenir shop', head: 'Take a piece of Jahorina with you!',
-    lead: 'Visit our souvenir shops at the lower and upper stations of the Poljice gondola and find gifts that warm the heart.',
+    lead: 'Visit our souvenir shop at the top station of the Poljice gondola and find gifts that warm the heart.',
     tags: ['Souvenirs and magnets', 'Clothing and hats', 'Handmade', 'Local products'],
     caps: ['Souvenirs', 'Clothing', 'Local products'], capsS: ['Souvenirs', 'Clothing', 'Local products'],
     alts: ['Plush mascot, red Ja.horina tote bag, mug, gloves and magnets', 'Knitted wool hat with a pom-pom and a traditional pattern', 'Jahorina fruit brandy in small bottles next to a plush mascot'],
@@ -53,7 +53,7 @@
     why: 'WordPress', whyTail: 'showing built-in text'
   } : {
     kicker: 'Suvenirnica', head: 'Ponesite dio Jahorine sa sobom!',
-    lead: 'Svratite u naše suvenirnice na polaznoj i izlaznoj stanici gondole Poljice i pronađite poklone koji griju srce.',
+    lead: 'Svratite u našu suvenirnicu na izlaznoj stanici gondole Poljice i pronađite poklone koji griju srce.',
     // vrste poklona i tabovi: uobičajeni nazivi kategorija suvenirnice (korisnik 10. 11.)
     tags: ['Suveniri i magneti', 'Odjeća i kape', 'Ručni rad', 'Domaći proizvodi'],
     caps: ['Suveniri', 'Odjeća', 'Domaći proizvodi'], capsS: ['Suveniri', 'Odjeća', 'Domaći proizvodi'],
