@@ -1,5 +1,5 @@
 /* =====================================================================
-   JAHORINA — SNOWBOARD PARK I SKI BIKE (početna, ispod Ski depoa) · v1 "razdjelnik"
+   JAHORINA — SNOWBOARD PARK (početna, ispod Ski depoa) · v2: ski bike uklonjen 28. 12. 2026
    Tema hero-a i ostalih blokova (noćni ton, jedan cyan akcenat, Archivo/Barlow, kadar preko cijele širine, fotografija
    u pozadini kadra, naslov sa iscrtanim krajem, staklo i blagi neumorfizam), sa svojim detaljima:
      · cik-cak sa Ski depoom iznad (tamo tekst desno): ovdje je tekst lijevo, a desno u kadru fotografija;
@@ -36,7 +36,8 @@
   var O = location.origin;
   var HERE = (d.currentScript && d.currentScript.src || '').replace(/[^\/]*$/, '');
   function opt(k, def) { var v = root.getAttribute('data-' + k); return v == null || !v.trim() ? def : v.trim(); }
-  var K = ['park', 'bike'];
+  // ski bike je uklonjen sa sajta (28. 12. 2026): blok prikazuje samo snowboard park
+  var K = ['park'];
   var SLUG = { park: opt('park', 'snowboard-park').replace(/^\/+|\/+$/g, ''), bike: opt('bike', 'ski-bike').replace(/^\/+|\/+$/g, '') };
   var reduced = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ACT = opt('pocetak', 'park') === 'bike' ? 1 : 0;
@@ -353,8 +354,7 @@
   }
   function tabsHTML(i) {
     return '<div class="jsb-tabs jsb-up" style="--d:.26s">' +
-      '<button type="button" class="jsb-tab" data-k="0" aria-pressed="' + (i === 0) + '">' + esc(T.park.name) + '</button><i aria-hidden="true"></i>' +
-      '<button type="button" class="jsb-tab" data-k="1" aria-pressed="' + (i === 1) + '">' + esc(T.bike.name) + '</button>' +
+      '<span class="jsb-tab" data-k="0" aria-pressed="true">' + esc(T.park.name) + '</span>' +
     '</div>';
   }
   var PHOTO = {
@@ -379,11 +379,8 @@
     '</div>';
   }
   root.innerHTML =
-    '<section class="jsb-wrap" aria-label="' + esc(T.tabs) + '"><div class="jsb-frame" style="--p:' + ACT + '">' +
-      sceneHTML('park', 0) + sceneHTML('bike', 1) +
-      '<span class="jsb-seam" aria-hidden="true"></span><span class="jsb-knob" aria-hidden="true">' + ICON.knob + '</span>' +
-      '<button type="button" class="jsb-edge jsb-edge--bike" data-k="1" aria-label="' + esc(T.edge[1]) + '">' + ICON.left + '<b>02</b>' + esc(T.bike.name) + '<i aria-hidden="true">' + esc(T.drag) + '</i></button>' +
-      '<button type="button" class="jsb-edge jsb-edge--park" data-k="0" aria-label="' + esc(T.edge[0]) + '"><b>01</b>' + esc(T.park.name) + ICON.right + '<i aria-hidden="true">' + esc(T.drag) + '</i></button>' +
+    '<section class="jsb-wrap" aria-label="' + esc(T.park.name) + '"><div class="jsb-frame" style="--p:0">' +
+      sceneHTML('park', 0) +
     '</div></section>';
   function q(s) { return root.querySelector(s); }
   function qa(s) { return [].slice.call(root.querySelectorAll(s)); }
@@ -428,6 +425,7 @@
     }
   }
   function go(k, how) {
+    if (K.length < 2) return;   // samo jedna ponuda: nema prebacivanja
     k = k ? 1 : 0;
     var changed = k !== ACT, dist = Math.abs(k - P);
     animP(k, 380 + 520 * dist, how === 'prevlacenje' ? outCubic : inOutCubic);
@@ -444,6 +442,7 @@
   // prevlačenje: po fotografiji ili ivičnom natpisu (miš i prst); tekst i dugmad se ne vuku, okomit pokret prsta je skrol
   var drag = null, dragged = 0;
   frame.addEventListener('pointerdown', function (e) {
+    if (K.length < 2) return;
     if (e.button) return;
     var t = e.target, edge = t.closest && t.closest('.jsb-edge');
     if (!edge && !(t.closest && t.closest('.jsb-bg'))) return;
@@ -584,7 +583,7 @@
     })();
   }
   function nudge() {
-    if (touched || drag) return;
+    if (touched || drag || K.length < 2) return;
     var from = ACT, dir = ACT ? -1 : 1, t0 = now(), D = 1300;
     (function step() {
       if (touched || drag) return;
@@ -851,8 +850,7 @@
     var resort = { '@type': 'SkiResort', name: EN ? 'Olympic Mountain Jahorina' : 'Olimpijska planina Jahorina', url: O + '/' };
     sc.text = JSON.stringify({
       '@context': 'https://schema.org', '@graph': [
-        { '@type': 'SportsActivityLocation', name: 'Snowboard park Jahorina', description: DATA.park.lead, image: abs(IMG.park), url: DATA.park.link, containedInPlace: resort },
-        { '@type': 'TouristAttraction', name: 'Ski bike Jahorina', description: DATA.bike.lead, image: abs(IMG.bike), url: DATA.bike.link, containedInPlace: resort }
+        { '@type': 'SportsActivityLocation', name: 'Snowboard park Jahorina', description: DATA.park.lead, image: abs(IMG.park), url: DATA.park.link, containedInPlace: resort }
       ]
     });
   }
@@ -870,7 +868,7 @@
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) {
         root.classList.add('jsb-on'); io.disconnect();
-        setTimeout(function () { if (!touched) openEdge(); else setOpen(1); }, 1050);
+        setTimeout(function () { if (!touched && K.length > 1) openEdge(); else setOpen(1); }, 1050);
       }
     }, { rootMargin: '0px 0px -10% 0px' });
     io.observe(frame);
