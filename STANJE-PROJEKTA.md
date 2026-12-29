@@ -79,6 +79,16 @@ Pročitaj ovo prije rada. Komunikacija sa korisnikom: srpski, latinica, ijekavic
 3. Od korisnika tražiti screenshotove kako je sekcija sada napravljena (Elementor/BeBuilder/widget, kategorija/izvor podataka).
 4. Prvo pregled (artifact samo sa sekcijom), pa doterivanje po korisnikovim komentarima, pa tek onda red za Elementor i postavljanje na HERO TEST.
 
+## LED displeji (ski info na ekranima na skijalištu)
+### Ski info LED 256 px — urađeno, čeka postavljanje (29. 12. 2026)
+- Stranica: „Ski info Jahorina LED display 256px“ (ID 13750, `/ski-info-jahorina-led-display-256px/`, šablon Slider Revolution bez zaglavlja). Do sada: ručna tabela u Elementor Text Editor widgetu (klase `ski-info-status-on/off`), nije mijenjana od januara 2025 — sve žičare „ne radi“ dok je Ski info pokazivao 4/14.
+- Korisnik: ekran je **uspravan**, širok 256 px (tačna visina nije poznata); podaci **uživo iz Ski info**; **smjena ekrana**.
+- Kod: `jahorina-led/ski-info-led.js` (prefiks `jl-`, `#jl-led`), test `test-led.js` (snimak podataka u `test/`), red za widget `napravi-widget.py` → `elementor-html-widget.html`, pregled `pregled/napravi-pregled.py` → artifact https://claude.ai/artifact/WDrniqPbxD7YwFFQE9zsK6.
+- Izvor podataka: plugin **oc-dsi** (nije naš) crta stranicu Ski info (`/ski-info/`, ID 9950) i Noćno skijanje info (`nocno-skijanje-info`, ID 25875); panel čita `content.rendered` preko REST-a (`/wp-json/wp/v2/pages?slug=…&_fields=content&_=vrijeme`, rezerva `?rest_route=`) i iz njega klase `oc-dsi-*` (kartice `oc-dsi-card--zicare/staze/ski_vrtic/…`, stavke `oc-dsi-item oc-dsi-on/off`, `oc-dsi-diff-dot-plava/crvena/crna`, `data-timestamp`, vrijeme/snijeg/vjetar). Ako plugin promijeni oznake, panel treba prilagoditi.
+- Izgled: crna podloga (LED), logo, sat i datum (Sarajevo, ispravka po zaglavlju Date servera), „SKI INFO · DNEVNO/NOĆNO · radno vrijeme“; ekrani: pregled (brojke + vrijeme/snijeg/vjetar) → obavještenje (ako je `data-poruka`) → žičare → staze (po potrebi više ekrana) → ski vrtići + snowboard park/ski bike/sankalište. Status: zeleni krug ✓ radi, crveni ✕ ne radi, narandžasti ! (ako plugin pošalje pripremu/vjetar…); ono što radi ide prvo. Sve u jedinicama širine (256 = 1:1), redovi 22–30 px, liste se same dijele po visini ekrana.
+- Ponašanje: podaci svakih 60 s (30 s poslije greške, zadržava posljednje stanje), noćni režim od kraja dnevnog do 15 min poslije kraja noćnog skijanja, „Ažurirano“ narandžasto kad su podaci stariji od 12 h, stranica se sama ponovo učita svakih 6 h; u Elementor editoru panel je 256 × 512 u stranici (može se uređivati).
+- **Sljedeće:** korisnik na stranici 13750 zamijeni Text Editor sa tabelom Elementor HTML widgetom sa redom iz `jahorina-led/elementor-html-widget.html` i pošalje fotografiju/snimak LED ekrana; saznati tačnu visinu ekrana (fino podešavanje). Kasnije isto za ostale LED stranice (160 px, ski vrtići, temperatura, ljetni 160/256/388 px).
+
 ## Linkovi
 - Repo: https://github.com/NjegosAnalyst/Webpage (grana `main`, javan)
 - Pregled vijesti (artifact): https://claude.ai/artifact/YVHQy2joUTm9avVS1mP3Wv
