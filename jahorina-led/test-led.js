@@ -35,6 +35,9 @@ async function open(browser, o) {
   p.on('pageerror', (e) => errors.push(String(e)));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await p.clock.install({ time: o.time || T0 + 5 * 60e3 });
+  // stari pregledač u LED programu: bez fetch, Intl, DOMParser i document.currentScript (Promise ostaje: treba Playwrightu; skripta ga ne koristi)
+  if (o.old) await p.addInitScript(() => { delete window.fetch; window.Intl = undefined; window.DOMParser = undefined;
+    Object.defineProperty(Document.prototype, 'currentScript', { get: () => null }); });
   await p.route('**/*', async (rt) => {
     const url = rt.request().url(), u = new URL(url);
     if (u.host === 'fonts.googleapis.com') return FONTS ? rt.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(FONTS, 'fonts.css'), 'utf8') }) : rt.abort();
@@ -136,6 +139,19 @@ async function shootAll(p, prefix, n) {
     await shootAll(p, `dan-${w}x${h}`, Math.min(s.pages.length, 3));
     await ctx.close();
   }
+
+  console.log('256 × 384 (procjena ekrana iz LEDVISION-a), stari pregledač');
+  ({ p, ctx, errors } = await open(browser, { w: 256, h: 384, old: true }));
+  await p.waitForSelector('#jl-led .jl-ov'); await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(() => { const i = document.querySelector('#jl-led .jl-logo'); return i && i.complete; });
+  s = await snapshot(p);
+  const logo = await p.evaluate(() => { const i = document.querySelector('#jl-led .jl-logo'); return { w: i.naturalWidth, src: i.getAttribute('src') }; });
+  check('radi bez fetch/Intl/DOMParser/currentScript (XHR, logo sa istog mjesta kao skripta)', s.pages.length >= 5 && logo.w > 0 && /jahorina-led\/slike\/logo\.png$/.test(logo.src), [s.pages.map((x) => x.title + ' ' + x.rows), logo]);
+  check('sat bez Intl (vrijeme uređaja)', /^\d\d:\d\d$/.test(s.time) && /^UTO 29\.12\.$/.test(s.date), [s.time, s.date]);
+  check('ništa ne izlazi iz okvira', s.pages.every((x) => !x.over && !x.cut.length), s.pages.map((x) => [x.cls, x.over, x.cut]));
+  check('bez grešaka', errors.length === 0, errors);
+  await shootAll(p, 'dan-256x384-stari', s.pages.length);
+  await ctx.close();
 
   console.log('Noćno skijanje (17:30)');
   ({ p, ctx, errors } = await open(browser, { w: 256, h: 512, time: Date.parse('2026-12-29T16:30:00Z') }));

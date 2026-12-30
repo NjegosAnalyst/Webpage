@@ -50,32 +50,32 @@ figure{margin:0}
 figcaption{margin-top:10px;font-size:14px;color:#9aa6b8;max-width:280px}
 figcaption b{display:block;color:#fff;font-weight:600;font-size:15px}
 .f{display:block;border:0;background:#000;border-radius:6px;box-shadow:0 0 0 1px #263044}
-.zoom{width:512px;height:1024px;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px #263044}
-.zoom iframe{width:256px;height:512px;transform:scale(2);transform-origin:0 0;border:0;display:block}
+.zoom{width:512px;height:768px;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px #263044}
+.zoom iframe{width:256px;height:384px;transform:scale(2);transform-origin:0 0;border:0;display:block}
 h2{font:800 22px/1.2 Archivo,sans-serif;margin:44px 0 14px;color:#fff}
 ul{margin:0;padding-left:20px;color:#b9c3d3;max-width:72ch}
 li{margin:4px 0}
 small{display:block;margin-top:24px;color:#7d889b;font-size:13px}
-@media(max-width:600px){.zoom{width:100%;height:auto;aspect-ratio:1/2}.zoom iframe{transform:scale(calc(100vw/600))}}
+@media(max-width:600px){.zoom{width:100%;height:auto;aspect-ratio:2/3}.zoom iframe{transform:scale(calc(100vw/600))}}
 </style></head><body><main>
 <h1>LED panel Ski info</h1>
-<p class="lead">Uspravni ekran, 256 piksela širine. Podaci dolaze uživo sa stranice Ski info i osvježavaju se svake minute. Ekrani se smjenjuju: pregled, žičare, staze, pa ski vrtići i ostalo. Od 16 h do kraja noćnog skijanja panel sam prelazi na noćno skijanje.</p>
+<p class="lead">Uspravni ekran 256 × 384 piksela (procjena iz LEDVISION-a). Podaci dolaze uživo sa stranice Ski info i osvježavaju se svake minute. Ekrani se smjenjuju: pregled, žičare, staze, pa ski vrtići i ostalo. Od 16 h do kraja noćnog skijanja panel sam prelazi na noćno skijanje.</p>
 <div class="row">
   <figure><div class="zoom"><iframe src="led.html" title="LED panel uvećan 2×"></iframe></div>
     <figcaption><b>Uvećano 2×</b>Isti panel, samo veći da se vide detalji.</figcaption></figure>
-  <figure><iframe class="f" src="led.html" width="256" height="512" title="LED panel 256 × 512"></iframe>
-    <figcaption><b>Stvarna veličina, 256 × 512</b>Ovako ga crta LED ekran, piksel za piksel.</figcaption></figure>
+  <figure><iframe class="f" src="led.html" width="256" height="384" title="LED panel 256 × 384"></iframe>
+    <figcaption><b>Stvarna veličina, 256 × 384</b>Ovako ga crta LED ekran, piksel za piksel.</figcaption></figure>
 </div>
 <h2>Noćno skijanje i obavještenje</h2>
 <div class="row">
-  <figure><iframe class="f" src="led-noc.html" width="256" height="512" title="Noćni režim"></iframe>
+  <figure><iframe class="f" src="led-noc.html" width="256" height="384" title="Noćni režim"></iframe>
     <figcaption><b>Noćno skijanje</b>Automatski od kraja dnevnog skijanja do kraja noćnog.</figcaption></figure>
-  <figure><iframe class="f" src="led-poruka.html" width="256" height="512" title="Obavještenje"></iframe>
+  <figure><iframe class="f" src="led-poruka.html" width="256" height="384" title="Obavještenje"></iframe>
     <figcaption><b>Obavještenje</b>Upiše se u red za Elementor (data-poruka) i ide kao drugi ekran.</figcaption></figure>
 </div>
 <h2>Druge veličine ekrana</h2>
 <div class="row">
-  <figure><iframe class="f" src="led.html" width="256" height="384" title="256 × 384"></iframe><figcaption><b>256 × 384</b>Niži ekran: liste se same podijele na više ekrana.</figcaption></figure>
+  <figure><iframe class="f" src="led.html" width="256" height="512" title="256 × 512"></iframe><figcaption><b>256 × 512</b>Viši ekran: sve žičare stanu na jedan ekran.</figcaption></figure>
   <figure><iframe class="f" src="led.html" width="160" height="320" title="160 × 320"></iframe><figcaption><b>160 × 320</b>Uži ekran: sve se srazmjerno smanji.</figcaption></figure>
 </div>
 <h2>Kako radi</h2>
