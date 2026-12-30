@@ -104,6 +104,8 @@ async function shootAll(p, prefix, n) {
   await p.evaluate(() => document.fonts.ready);
   let s = await snapshot(p);
   check('panel preko cijelog ekrana, iznad svega, bez skrolovanja', s.rect.join() === '0,0,256,512' && s.pos === 'fixed' && +s.z >= 2147483000 && s.scroll <= 0, s);
+  const solo = await p.evaluate(() => [...document.body.children].filter((e) => e.id !== 'jl-led' && e.tagName !== 'SCRIPT' && getComputedStyle(e).display !== 'none').map((e) => e.className || e.tagName));
+  check('ostatak stranice (zaglavlje, podnožje, stari sadržaj) se ne crta', solo.length === 0, solo);
   check('sat i datum po Sarajevu', s.time === '08:31' && /^UTO 29\.12\.$/.test(s.date), [s.time, s.date]);
   check('natpis i radno vrijeme', /DNEVNO · 09:00–16:00/.test(s.mode), s.mode);
   check('vrijeme ažuriranja', s.upd === 'Ažurirano 08:26' && !s.old, s.upd);

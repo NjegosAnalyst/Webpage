@@ -70,6 +70,9 @@
     '#R{display:block;position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;max-width:none;margin:0;padding:0;border:0;z-index:2147483000;overflow:hidden;background:#000;color:#fff;',
     "font:600 @12/1.2 'Barlow Semi Condensed','Barlow','Arial Narrow',Arial,sans-serif;text-align:left;-webkit-font-smoothing:antialiased}",
     '#R.jl--edit{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:256px;height:512px;margin:0 auto}',
+    /* na LED-u se prikazuje samo panel: ostatak stranice (zaglavlje, meni, podnožje, stari sadržaj) se ni ne crta */
+    'html.jl-solo,html.jl-solo body{margin:0!important;padding:0!important;background:#000!important;overflow:hidden!important}',
+    'html.jl-solo body > *:not(#R){display:none!important}',
     '#R *{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;text-decoration:none;list-style:none;background:none;box-shadow:none;text-shadow:none;float:none}',
     '#R .jl{position:absolute;top:0;left:0;right:0;bottom:0;' + COL + 'padding:@9 @10 @7}',
     /* zaglavlje: logo, sat i datum; ispod natpis SKI INFO i radno vrijeme */
@@ -179,8 +182,8 @@
   }
   if (EDIT) tog(root, 'jl--edit', true);
   else {   // samo panel: bez zaglavlja, menija i podnožja sajta, bez skrolovanja
-    each([d.documentElement, d.body], function (e) { if (e && e.style.setProperty) e.style.setProperty('overflow', 'hidden', 'important'); });
     if (root.parentNode !== d.body) d.body.appendChild(root);
+    tog(d.documentElement, 'jl-solo', true);
   }
   styles();
 
